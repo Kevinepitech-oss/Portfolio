@@ -48,7 +48,7 @@ Portfolio/
 ├── index.html      # Main portfolio page
 ├── style.css       # CSS styles
 ├── script.js       # JavaScript interactions
-├── PPia.png        # Profile or project image
+├── PP.png        # Profile or project image
 ├── CVBruet.pdf     # Resume (PDF format)
 └── .vscode/        # Editor configuration files
 ```
