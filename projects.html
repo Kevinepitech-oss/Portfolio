@@ -4,28 +4,41 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>BRUET KEVIN — Projets</title>
+  <meta name="description" content="Projets de Kevin Bruet : outil OSINT, honeypot SSH, application temps réel en Rust, microservices et CI/CD Jenkins.">
+  <meta name="theme-color" content="#05080f">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="BRUET KEVIN — Projets">
+  <meta property="og:description" content="Projets de Kevin Bruet : outil OSINT, honeypot SSH, application temps réel en Rust, microservices et CI/CD Jenkins.">
+  <meta property="og:image" content="https://portfolio-6wak.onrender.com/assets/PP.png">
+  <meta property="og:url" content="https://portfolio-6wak.onrender.com/projects.html">
   <link id="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%2305080f'/%3E%3Ctext x='50' y='70' font-size='55' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'%3EKB.%3C/text%3E%3C/svg%3E">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="css/style.css">
+  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
 </head>
-<body class="section-dark">
+<body>
+  <script>try{if(localStorage.getItem('theme')==='light')document.body.classList.add('light-mode')}catch(e){}</script>
   <nav class="navbar fixed-navbar">
     <div class="container nav-container">
       <div class="nav-left" style="display: flex; align-items: baseline; gap: 30px;">
         <a href="index.html" class="logo"><span class="logo-letters" data-text="KB">KB</span><span class="logo-dot">.</span></a>
-        <a href="#" id="lang-btn" class="logo" style="font-size: 1.2rem; color: var(--text-muted);"><span class="logo-letters" id="lang-toggle-text" data-text="EN">EN</span></a>
+        <button type="button" id="lang-btn" class="logo lang-btn" aria-label="Passer en anglais" style="font-size: 1.2rem; color: var(--text-muted);"><span class="logo-letters" id="lang-toggle-text" data-text="EN">EN</span></button>
       </div>
-      <div class="hamburger" id="hamburger"><i class="fa-solid fa-bars"></i></div>
+      <button type="button" class="hamburger" id="hamburger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav-links"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
       <div class="nav-links" id="nav-links">
-        <a href="index.html"></a>
-        <a href="profil.html"></a>
-        <a href="skills.html"></a>
-        <a href="projects.html" class="active-link"></a>
-        <a href="contact.html"></a>
+        <a href="index.html">Accueil</a>
+        <a href="profil.html">Profil</a>
+        <a href="skills.html">Compétences</a>
+        <a href="projects.html" class="active-link" aria-current="page">Projets</a>
+        <a href="contact.html">Contact</a>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Changer de thème" aria-pressed="false"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i></button>
         <div class="nav-socials">
-          <a href="https://linkedin.com/in/Kevin-bruet" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-linkedin"></i></a>
-          <a href="https://github.com/Kevinepitech-oss" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github"></i></a>
+          <a href="https://linkedin.com/in/Kevin-bruet" aria-label="LinkedIn (nouvel onglet)" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-linkedin" aria-hidden="true"></i></a>
+          <a href="https://github.com/Kevinepitech-oss" aria-label="GitHub (nouvel onglet)" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-github" aria-hidden="true"></i></a>
         </div>
       </div>
     </div>
@@ -34,7 +47,7 @@
     <header class="page-header reveal">
       <h1 id="projects-header-title"></h1>
       <p id="projects-header-subtitle"></p>
-      <a href="#content-start" class="scroll-indicator" id="scroll-indicator"><i class="fa-solid fa-chevron-down"></i></a>
+      <a href="#content-start" class="scroll-indicator" id="scroll-indicator"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i><span class="sr-only">Défiler vers le contenu</span></a>
     </header>
     <section id="content-start" class="section-dark reveal">
       <div class="container">

@@ -1,99 +1,40 @@
-https://portfolio-6wak.onrender.com
+# Portfolio — Kevin Bruet
 
-# Personal Portfolio
+Portfolio personnel bilingue (FR/EN), en HTML, CSS et JavaScript, sans framework.
+Il présente mon parcours, mes compétences et mes projets de cybersécurité et de développement.
 
-This repository contains a **personal portfolio website** designed to showcase professional skills, projects, and a résumé.
+**Site en ligne :** https://portfolio-6wak.onrender.com
 
-The portfolio is a static website built with **HTML, CSS, and JavaScript**, making it easy to customize, deploy, and maintain.
+## Fonctionnalités
+- Contenu piloté par les données : tous les textes FR/EN vivent dans `js/data.js`, `js/script.js` génère les pages.
+- Thème sombre par défaut avec bascule clair/sombre mémorisée, et choix de langue mémorisé.
+- Accessible au clavier : menu, cartes et formulaire utilisables sans souris, mouvement réduit respecté.
+- Formulaire de contact via Formspree avec champ anti-spam.
 
----
-
-## Table of Contents
-
-* Overview
-* Demo
-* Project Structure
-* Installation and Usage
-* Customization
-* License
-
----
-
-## Overview
-
-This portfolio aims to:
-
-* Present professional skills and experience
-* Provide access to a downloadable résumé (CV)
-* Serve as an online professional profile
-
-The project uses simple and widely supported web technologies, making it suitable for beginners as well as easy to adapt for personal needs.
-
----
-
-## Demo
-
-If deployed using GitHub Pages, the live version can be accessed here:
-
-```
-https://your-username.github.io/Portfolio
-```
-
----
-
-## Project Structure
-
+## Structure
 ```
 Portfolio/
-├── index.html      # Main portfolio page
-├── style.css       # CSS styles
-├── script.js       # JavaScript interactions
-├── PP.png        # Profile or project image
-├── CVBruet.pdf     # Resume (PDF format)
-└── .vscode/        # Editor configuration files
+├── index.html, profil.html, skills.html, projects.html, contact.html
+├── css/style.css      # design system (variables CSS, thèmes, responsive)
+├── js/data.js         # contenu FR/EN (profil, compétences, projets)
+├── js/script.js       # rendu, thème, langue, menu, formulaire
+└── assets/            # images et CV (PDF)
 ```
 
----
-
-## Installation and Usage
-
-### Prerequisites
-
-* A modern web browser (Chrome, Firefox, Edge, etc.)
-* A code editor (optional)
-
-### Installation
-
-1. Clone the repository:
-
+## Lancer en local
 ```bash
 git clone https://github.com/Kevinepitech-oss/Portfolio.git
-```
-
-2. Navigate to the project folder:
-
-```bash
 cd Portfolio
+python3 -m http.server 8000   # puis ouvrir http://localhost:8000
 ```
 
-3. Open `index.html` in your web browser.
+## Personnaliser
+- Textes, projets, compétences : `js/data.js` (sections `fr` et `en`).
+- Couleurs et thèmes : variables en haut de `css/style.css`.
+- CV : remplacer `assets/CVBRUET.pdf`.
 
----
+## Déploiement
+Site statique hébergé sur Render, redéployé à chaque push sur `main`.
 
-## Customization
-
-You can easily personalize this portfolio:
-
-* Edit personal information and content in `index.html`
-* Update colors, layout, and fonts in `style.css`
-* Modify or add interactive features in `script.js`
-* Replace `CVBruet.pdf` with your own resume
-* Add images or project screenshots to the repository
-
----
-
-## License
-
-This project is released under the **MIT License**.
-
-You are free to use, modify, and distribute it for personal or professional purposes.
+## Licence
+MIT.

@@ -1,214 +1,219 @@
 document.addEventListener("DOMContentLoaded", () => {
-  let currentLang = localStorage.getItem('lang') || 'fr'; 
-  const langBtn = document.getElementById('lang-btn');
-  const langText = document.getElementById('lang-toggle-text');
-  if(langBtn && langText) {
-    const updateLangText = () => {
-        const displayTxt = currentLang === 'fr' ? 'EN' : 'FR';
-        langText.textContent = displayTxt;
-        langText.setAttribute('data-text', displayTxt); 
-    };
-    updateLangText(); 
-    langBtn.addEventListener('click', (e) => {
-      e.preventDefault(); currentLang = currentLang === 'fr' ? 'en' : 'fr';
-      localStorage.setItem('lang', currentLang); updateLangText(); renderContent(); 
+  const $ = id => document.getElementById(id);
+  const store = {
+    get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }
+  };
+  const SOLID = ["fa-database", "fa-terminal", "fa-network-wired", "fa-bug", "fa-lock"];
+  const FORM_URL = "https://formspree.io/f/mgvnrlge";
+  const MSG = {
+    fr: { sending: "Envoi en cours...", ok: "✅ Message envoyé avec succès !", err: "⚠️ Une erreur est survenue.", net: "❌ Erreur réseau.", avail: "Alternance", theme: "Changer de thème", lang: "Passer en anglais", open: "Ouvrir le menu", close: "Fermer le menu" },
+    en: { sending: "Sending...", ok: "✅ Message sent successfully!", err: "⚠️ Something went wrong.", net: "❌ Network error.", avail: "Work-study", theme: "Toggle theme", lang: "Switch to French", open: "Open menu", close: "Close menu" }
+  };
+  let lang = store.get("lang") === "en" ? "en" : "fr";
+
+  const set = (id, v) => { const e = $(id); if (e) e.textContent = v; };
+  const setHTML = (id, v) => { const e = $(id); if (e) e.innerHTML = v; };
+  const faIcon = s => `<i class="${SOLID.includes(s.icon) ? "fa-solid" : "fa-brands"} ${s.icon}" aria-hidden="true"></i>`;
+  const timeline = items => items.map((it, i) => `
+    <div class="timeline-item reveal active" style="transition-delay:0.${i + 1}s">
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <span class="timeline-date">${it.date}</span><h3>${it.title}</h3><h4>${it.subtitle}</h4><p>${it.description}</p>
+      </div>
+    </div>`).join("");
+
+  // ---------- Thème (sombre par défaut) ----------
+  const themeBtn = $("theme-toggle");
+  const light = store.get("theme") === "light";
+  document.body.classList.toggle("light-mode", light);
+  if (themeBtn) {
+    themeBtn.setAttribute("aria-pressed", light);
+    themeBtn.addEventListener("click", () => {
+      const l = document.body.classList.toggle("light-mode");
+      store.set("theme", l ? "light" : "dark");
+      themeBtn.setAttribute("aria-pressed", l);
     });
   }
-  function renderContent() {
-    if (typeof portfolioData === 'undefined') return;
-    const data = portfolioData[currentLang]; const config = portfolioData.config;    
-    document.querySelectorAll('.nav-links > a').forEach(link => {
-      const href = link.getAttribute('href');
-      if(href === 'index.html') link.textContent = data.nav.home;
-      if(href === 'profil.html') link.textContent = data.nav.profile;
-      if(href === 'skills.html') link.textContent = data.nav.skills;
-      if(href === 'projects.html') link.textContent = data.nav.projects;
-      if(href === 'contact.html') link.textContent = data.nav.contact;
+
+  // ---------- Menu mobile ----------
+  const burger = $("hamburger"), nav = $("nav-links");
+  const setMenu = open => {
+    if (!burger || !nav) return;
+    nav.classList.toggle("active", open);
+    burger.setAttribute("aria-expanded", open);
+    burger.setAttribute("aria-label", MSG[lang][open ? "close" : "open"]);
+    const i = burger.querySelector("i");
+    if (i) { i.classList.toggle("fa-bars", !open); i.classList.toggle("fa-xmark", open); }
+  };
+  burger?.addEventListener("click", () => setMenu(!nav.classList.contains("active")));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
+
+  // ---------- Contenu ----------
+  function render() {
+    if (typeof portfolioData === "undefined") return;
+    const d = portfolioData[lang], c = portfolioData.config, m = MSG[lang];
+    document.documentElement.lang = lang;
+    const lt = $("lang-toggle-text");
+    if (lt) { const t = lang === "fr" ? "EN" : "FR"; lt.textContent = t; lt.dataset.text = t; }
+    $("lang-btn")?.setAttribute("aria-label", m.lang);
+    themeBtn?.setAttribute("aria-label", m.theme);
+    setMenu(false);
+
+    const page = (location.pathname.split("/").pop() || "index.html");
+    document.querySelectorAll(".nav-links > a").forEach(a => {
+      const h = a.getAttribute("href");
+      const key = { "index.html": "home", "profil.html": "profile", "skills.html": "skills", "projects.html": "projects", "contact.html": "contact" }[h];
+      if (key) a.textContent = d.nav[key];
+      if (h === page) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+      a.classList.toggle("active-link", h === page);
     });
-    const footer = document.querySelector('.footer p');
-    if(footer) footer.textContent = data.footer;
-    const heroTitle = document.getElementById('hero-title');
-    if (heroTitle) {
-      heroTitle.textContent = data.hero.title;
-      document.getElementById('hero-subtitle').innerHTML = data.hero.subtitle;
-      document.getElementById('hero-btn-profile').innerHTML = `${data.hero.btnProfile} <i class="fa-solid fa-arrow-right" style="margin-left: 8px;"></i>`;
-      const cvBtn = document.getElementById('hero-btn-cv');
-      cvBtn.innerHTML = `<i class="fa-solid fa-file-pdf" style="margin-right: 8px;"></i> ${data.hero.btnCv}`;
-      cvBtn.setAttribute('href', config.cvUrl); 
-      document.getElementById('features-title').textContent = data.features.title;
-      document.getElementById('features-subtitle').textContent = data.features.subtitle;
-      const featuresContainer = document.getElementById('dynamic-features');
-      featuresContainer.innerHTML = ''; 
-      data.features.items.forEach((item, index) => {
-        featuresContainer.innerHTML += `<div class="expertise-card reveal active" style="transition-delay: 0.${index+1}s;"><i class="fa-solid ${item.icon}"></i><h3>${item.title}</h3><p>${item.text}</p></div>`;
-      });
+    const foot = document.querySelector(".footer p"); if (foot) foot.textContent = d.footer;
+
+    // Accueil
+    if ($("hero-title")) {
+      set("hero-title", d.hero.title);
+      setHTML("hero-subtitle", d.hero.subtitle);
+      let meta = $("hero-meta");
+      if (!meta) { meta = document.createElement("div"); meta.id = "hero-meta"; meta.className = "hero-meta"; $("hero-subtitle").after(meta); }
+      meta.innerHTML = `<span><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> ${m.avail} ${c.availability}</span><span><i class="fa-solid fa-location-dot" aria-hidden="true"></i> ${c.location}</span>`;
+      setHTML("hero-btn-profile", `${d.hero.btnProfile} <i class="fa-solid fa-arrow-right" aria-hidden="true" style="margin-left:8px"></i>`);
+      const cv = $("hero-btn-cv");
+      cv.innerHTML = `<i class="fa-solid fa-file-pdf" aria-hidden="true" style="margin-right:8px"></i> ${d.hero.btnCv}`;
+      cv.href = c.cvUrl;
+      set("features-title", d.features.title); set("features-subtitle", d.features.subtitle);
+      setHTML("dynamic-features", d.features.items.map((it, i) =>
+        `<div class="expertise-card reveal active" style="transition-delay:0.${i + 1}s"><i class="fa-solid ${it.icon}" aria-hidden="true"></i><h3>${it.title}</h3><p>${it.text}</p></div>`).join(""));
     }
-    const profileHeader = document.getElementById('profile-header-title');
-    if (profileHeader) {
-      profileHeader.textContent = data.profilePage.headerTitle;
-      document.getElementById('profile-header-subtitle').textContent = data.profilePage.headerSubtitle;
-      const expTitle = document.getElementById('timeline-exp-title');
-      if(expTitle) {
-        expTitle.textContent = data.experience.title;
-        document.getElementById('timeline-exp-subtitle').textContent = data.experience.subtitle;
-        const expContainer = document.getElementById('dynamic-timeline-exp');
-        expContainer.innerHTML = '';
-        data.experience.items.forEach((item, index) => {
-          expContainer.innerHTML += `
-            <div class="timeline-item reveal active" style="transition-delay: 0.${index+1}s;">
-              <div class="timeline-dot"></div>
-              <div class="timeline-content">
-                <span class="timeline-date">${item.date}</span>
-                <h3>${item.title}</h3>
-                <h4>${item.subtitle}</h4>
-                <p>${item.description}</p>
-              </div>
-            </div>`;
-        });
-      }
-      const eduTitle = document.getElementById('timeline-edu-title');
-      if(eduTitle) {
-        eduTitle.textContent = data.education.title;
-        document.getElementById('timeline-edu-subtitle').textContent = data.education.subtitle;
-        const eduContainer = document.getElementById('dynamic-timeline-edu');
-        eduContainer.innerHTML = '';
-        data.education.items.forEach((item, index) => {
-          eduContainer.innerHTML += `
-            <div class="timeline-item reveal active" style="transition-delay: 0.${index+1}s;">
-              <div class="timeline-dot"></div>
-              <div class="timeline-content">
-                <span class="timeline-date">${item.date}</span>
-                <h3>${item.title}</h3>
-                <h4>${item.subtitle}</h4>
-                <p>${item.description}</p>
-              </div>
-            </div>`;
-        });
-      }
-      const passionsTitle = document.getElementById('passions-title');
-      if(passionsTitle) {
-        passionsTitle.textContent = data.passions.title;
-        document.getElementById('passions-subtitle').textContent = data.passions.subtitle;
-        const passionsContainer = document.getElementById('dynamic-passions');
-        passionsContainer.innerHTML = '';
-        data.passions.items.forEach((item, index) => {
-          const imgTag = `<img src="${item.imageSrc}" alt="${item.title}" class="passion-img"><div class="passion-overlay"></div>`;
-          passionsContainer.innerHTML += `
-            <div class="passion-card reveal active" style="transition-delay: 0.${index+1}s;" onclick="this.classList.toggle('is-open')">
-              ${imgTag}
-              <div class="passion-info">
-                <div class="passion-header">
-                  <h3><i class="fa-solid ${item.icon}"></i> ${item.title}</h3>
-                  <i class="fa-solid fa-chevron-down passion-toggle-icon"></i>
-                </div>
-                <div class="passion-desc">
-                  <p>${item.description}</p>
-                </div>
-              </div>
-            </div>`;
-        });
-      }
+
+    // Profil
+    if ($("profile-header-title")) {
+      set("profile-header-title", d.profilePage.headerTitle); set("profile-header-subtitle", d.profilePage.headerSubtitle);
+      set("timeline-exp-title", d.experience.title); set("timeline-exp-subtitle", d.experience.subtitle);
+      setHTML("dynamic-timeline-exp", timeline(d.experience.items));
+      set("timeline-edu-title", d.education.title); set("timeline-edu-subtitle", d.education.subtitle);
+      setHTML("dynamic-timeline-edu", timeline(d.education.items));
+      set("passions-title", d.passions.title); set("passions-subtitle", d.passions.subtitle);
+      setHTML("dynamic-passions", d.passions.items.map((it, i) => `
+        <div class="passion-card reveal active" role="button" tabindex="0" aria-expanded="false" style="transition-delay:0.${i + 1}s">
+          <img src="${it.imageSrc}" alt="" class="passion-img" loading="lazy"><div class="passion-overlay"></div>
+          <div class="passion-info">
+            <div class="passion-header"><h3><i class="fa-solid ${it.icon}" aria-hidden="true"></i> ${it.title}</h3><i class="fa-solid fa-chevron-down passion-toggle-icon" aria-hidden="true"></i></div>
+            <div class="passion-desc"><p>${it.description}</p></div>
+          </div>
+        </div>`).join(""));
     }
-    const skillsHeader = document.getElementById('skills-header-title');
-    if (skillsHeader) {
-      skillsHeader.textContent = data.skillsPage.headerTitle;
-      document.getElementById('skills-header-subtitle').textContent = data.skillsPage.headerSubtitle;
-      document.getElementById('skills-section-subtitle').textContent = data.skillsPage.sectionSubtitle;
-      document.getElementById('skills-btn-projects').innerHTML = `${data.skillsPage.btnProjects} <i class="fa-solid fa-arrow-right" style="margin-left: 8px;"></i>`;
-      const skillsContainer = document.getElementById('dynamic-skills');
-      skillsContainer.innerHTML = ''; 
-      const generateCategoryHTML = (title, iconClass, delay, skillsArray, isSpecial = false) => {
-        let tagsHTML = ''; skillsArray.forEach(skill => { tagsHTML += `<span style="--hover-color: ${skill.color};"><i class="fa-brands ${skill.icon} fa-solid"></i> ${skill.name}</span>`; });
-        const specialClass = isSpecial ? 'skill-card-special' : '';
-        const subtitle = isSpecial ? `<p style="font-size: 0.85rem; margin-bottom: 15px;" class="info-item-p">${data.skillsPage.categories.cyberSubtitle}</p>` : '';
-        return `<div class="skill-card ${specialClass} reveal active" style="transition-delay: ${delay}s;"><div class="skill-card-header"><i class="fa-solid ${iconClass}" style="color: var(--accent-primary);"></i> ${title}</div>${subtitle}<div class="stack-icons">${tagsHTML}</div></div>`;
-      };
-      skillsContainer.innerHTML += generateCategoryHTML(data.skillsPage.categories.frontend, "fa-desktop", 0.1, data.skills.frontend);
-      skillsContainer.innerHTML += generateCategoryHTML(data.skillsPage.categories.backend, "fa-server", 0.2, data.skills.backend);
-      skillsContainer.innerHTML += generateCategoryHTML(data.skillsPage.categories.devops, "fa-gears", 0.3, data.skills.devops);
-      skillsContainer.innerHTML += generateCategoryHTML(data.skillsPage.categories.cyber, "fa-crosshairs", 0.4, data.skills.cybersecurity, true);
+
+    // Compétences
+    if ($("skills-header-title")) {
+      const s = d.skillsPage, cat = s.categories;
+      set("skills-header-title", s.headerTitle); set("skills-header-subtitle", s.headerSubtitle); set("skills-section-subtitle", s.sectionSubtitle);
+      setHTML("skills-btn-projects", `${s.btnProjects} <i class="fa-solid fa-arrow-right" aria-hidden="true" style="margin-left:8px"></i>`);
+      const card = (title, ic, delay, list, special) => `
+        <div class="skill-card ${special ? "skill-card-special" : ""} reveal active" style="transition-delay:${delay}s">
+          <div class="skill-card-header"><i class="fa-solid ${ic}" aria-hidden="true" style="color:var(--accent-primary)"></i> ${title}</div>
+          ${special ? `<p style="font-size:.85rem;margin-bottom:15px">${cat.cyberSubtitle}</p>` : ""}
+          <div class="stack-icons">${list.map(k => `<span style="--hover-color:${k.color}">${faIcon(k)} ${k.name}</span>`).join("")}</div>
+        </div>`;
+      setHTML("dynamic-skills",
+        card(cat.frontend, "fa-desktop", 0.1, d.skills.frontend) + card(cat.backend, "fa-server", 0.2, d.skills.backend) +
+        card(cat.devops, "fa-gears", 0.3, d.skills.devops) + card(cat.cyber, "fa-crosshairs", 0.4, d.skills.cybersecurity, true));
     }
-    const projectsHeader = document.getElementById('projects-header-title');
-    if (projectsHeader) {
-      projectsHeader.textContent = data.projectsPage.headerTitle; document.getElementById('projects-header-subtitle').textContent = data.projectsPage.headerSubtitle; document.getElementById('major-title').textContent = data.projectsPage.majorTitle; document.getElementById('major-subtitle').textContent = data.projectsPage.majorSubtitle; document.getElementById('minor-title').textContent = data.projectsPage.minorTitle; document.getElementById('minor-subtitle').textContent = data.projectsPage.minorSubtitle;
-      const majorContainer = document.getElementById('dynamic-major-projects'); majorContainer.innerHTML = '';
-      data.projects.major.forEach(project => {
-        const reverseClass = project.reverse ? 'reverse' : '';
-        const mediaHTML = project.image ? `<img src="${project.image}" alt="${project.title}">` : `<i class="fa-solid ${project.icon}"></i>`;
-        majorContainer.innerHTML += `<div class="case-study ${reverseClass} reveal active"><div class="case-text"><span class="badge">${project.badge}</span><h3>${project.title}</h3><p>${project.description}</p><a href="${project.githubUrl}" target="_blank" rel="noopener noreferrer" class="btn-secondary"><i class="fa-brands fa-github" style="margin-right: 8px;"></i> ${data.projectsPage.btnCode}</a></div><div class="case-image"><div class="placeholder-img" style="${project.image ? 'border: none; background: transparent;' : ''}">${mediaHTML}</div></div></div>`;
-      });
-      const minorContainer = document.getElementById('dynamic-minor-projects'); minorContainer.innerHTML = '';
-      data.projects.minor.forEach((project, index) => {
-        const delay = (index + 1) * 0.1;
-        const mediaHTML = project.image ? `<img src="${project.image}" alt="${project.title}">` : `<i class="fa-solid ${project.icon}"></i>`;
-        minorContainer.innerHTML += `
-          <div class="work-card reveal active" style="transition-delay: ${delay}s;" onclick="window.open('${project.githubUrl}', '_blank')">
-            <div class="card-img">${mediaHTML}</div>
-            <div class="card-content">
-              <h4>${project.title}</h4>
-              <p>${project.description}</p>
-              <small class="info-item-p" style="display: block; margin-bottom: 10px;">${data.projectsPage.techLabel} ${project.tech}</small>
-              <a href="${project.githubUrl}" target="_blank" rel="noopener noreferrer" class="text-link"><i class="fa-brands fa-github"></i> ${data.projectsPage.btnRepo}</a>
-            </div>
-          </div>`;
-      });
+
+    // Projets
+    if ($("projects-header-title")) {
+      const p = d.projectsPage;
+      set("projects-header-title", p.headerTitle); set("projects-header-subtitle", p.headerSubtitle);
+      set("major-title", p.majorTitle); set("major-subtitle", p.majorSubtitle);
+      set("minor-title", p.minorTitle); set("minor-subtitle", p.minorSubtitle);
+      const media = (pr, alt) => pr.image ? `<img src="${pr.image}" alt="${alt}" loading="lazy">` : `<i class="fa-solid ${pr.icon}" aria-hidden="true"></i>`;
+      setHTML("dynamic-major-projects", d.projects.major.map(pr => `
+        <article class="case-study ${pr.reverse ? "reverse" : ""} reveal active">
+          <div class="case-text"><span class="badge">${pr.badge}</span><h3>${pr.title}</h3><p>${pr.description}</p>
+            <a href="${pr.githubUrl}" target="_blank" rel="noopener noreferrer" class="btn-secondary"><i class="fa-brands fa-github" aria-hidden="true" style="margin-right:8px"></i> ${p.btnCode}<span class="sr-only"> — ${pr.title}</span></a></div>
+          <div class="case-image"><div class="placeholder-img" style="${pr.image ? "border:none;background:transparent;" : ""}">${media(pr, pr.title)}</div></div>
+        </article>`).join(""));
+      setHTML("dynamic-minor-projects", d.projects.minor.map((pr, i) => `
+        <article class="work-card reveal active" style="transition-delay:${(i + 1) * 0.1}s">
+          <div class="card-img">${media(pr, "")}</div>
+          <div class="card-content"><h4>${pr.title}</h4><p>${pr.description}</p>
+            <small style="display:block;margin-bottom:10px">${p.techLabel} ${pr.tech}</small>
+            <a href="${pr.githubUrl}" target="_blank" rel="noopener noreferrer" class="text-link card-link"><i class="fa-brands fa-github" aria-hidden="true"></i> ${p.btnRepo}<span class="sr-only"> — ${pr.title}</span></a></div>
+        </article>`).join(""));
     }
-    const contactHeader = document.getElementById('contact-header-title');
-    if (contactHeader) {
-      contactHeader.textContent = data.contactPage.headerTitle; document.getElementById('contact-header-subtitle').textContent = data.contactPage.headerSubtitle;
-      document.getElementById('form-title').textContent = data.contactPage.formTitle; document.getElementById('label-email').textContent = data.contactPage.formEmailLabel; document.getElementById('input-email').setAttribute('placeholder', data.contactPage.formEmailPlaceholder); document.getElementById('label-message').textContent = data.contactPage.formMessageLabel; document.getElementById('input-message').setAttribute('placeholder', data.contactPage.formMessagePlaceholder); document.getElementById('btn-submit').textContent = data.contactPage.formBtn;
-      const infoIntro = document.getElementById('info-intro');
-      if (infoIntro) infoIntro.textContent = data.contactPage.introText;
-      const gridContainer = document.getElementById('dynamic-contact-info');
-      if (gridContainer) {
-        gridContainer.innerHTML = ''; 
-        data.contactPage.cards.forEach((card, index) => {
-          const iconPrefix = card.type === 'brand' ? 'fa-brands' : 'fa-solid';
-          gridContainer.innerHTML += `
-            <a href="${card.link}" class="contact-card-link reveal active" style="transition-delay: 0.${index+1}s;" target="_blank" rel="noopener noreferrer">
-              <i class="${iconPrefix} ${card.icon} contact-card-icon"></i>
-              <div class="contact-card-info">
-                <span class="contact-card-label">${card.label}</span>
-                <span class="contact-card-value">${card.value}</span>
-              </div>
-              <i class="fa-solid fa-arrow-up-right-from-square contact-card-arrow"></i>
-            </a>`;
-        });
-      }
+
+    // Contact
+    if ($("contact-header-title")) {
+      const k = d.contactPage;
+      set("contact-header-title", k.headerTitle); set("contact-header-subtitle", k.headerSubtitle);
+      set("form-title", k.formTitle); set("label-email", k.formEmailLabel); set("label-message", k.formMessageLabel);
+      $("input-email").placeholder = k.formEmailPlaceholder; $("input-message").placeholder = k.formMessagePlaceholder;
+      set("btn-submit", k.formBtn); set("info-intro", k.introText);
+      setHTML("dynamic-contact-info", k.cards.map((cd, i) => {
+        const ext = /^https?:/.test(cd.link);
+        return `<a href="${cd.link}" class="contact-card-link reveal active" style="transition-delay:0.${i + 1}s" ${ext ? 'target="_blank" rel="noopener noreferrer"' : ""}>
+          <i class="${cd.type === "brand" ? "fa-brands" : "fa-solid"} ${cd.icon} contact-card-icon" aria-hidden="true"></i>
+          <div class="contact-card-info"><span class="contact-card-label">${cd.label}</span><span class="contact-card-value">${cd.value}</span></div>
+          <i class="fa-solid fa-arrow-up-right-from-square contact-card-arrow" aria-hidden="true"></i></a>`;
+      }).join(""));
     }
   }
-  renderContent();
-  const scrollIndicator = document.getElementById('scroll-indicator');
-  if (scrollIndicator) {
-    window.addEventListener('scroll', () => {
-      if (window.scrollY > 100) {
-        scrollIndicator.style.opacity = '0';
-        scrollIndicator.style.visibility = 'hidden';
-      } else {
-        scrollIndicator.style.opacity = '1';
-        scrollIndicator.style.visibility = 'visible';
-      }
-    });
-  }
-  const reveals = document.querySelectorAll('.reveal');
-  const observer = new IntersectionObserver((entries) => { entries.forEach(entry => { if(entry.isIntersecting) { entry.target.classList.add('active'); } }); }, { threshold: 0.15 }); 
-  reveals.forEach(reveal => observer.observe(reveal));
-  const currentPath = window.location.pathname.split('/').pop() || 'index.html';
-  const navLinksList = document.querySelectorAll('.nav-links > a');
-  navLinksList.forEach(link => { if (link.getAttribute('href') === currentPath) { link.classList.add('active-link'); } });
-  const hamburger = document.getElementById('hamburger'); const navLinks = document.getElementById('nav-links');
-  if (hamburger && navLinks) { hamburger.addEventListener('click', () => { navLinks.classList.toggle('active'); const icon = hamburger.querySelector('i'); if(navLinks.classList.contains('active')) { icon.classList.remove('fa-bars'); icon.classList.add('fa-xmark'); } else { icon.classList.remove('fa-xmark'); icon.classList.add('fa-bars'); } }); }
-  const form = document.getElementById("contact-form"); const status = document.getElementById("form-status");
-  if (form) { form.addEventListener("submit", (event) => { event.preventDefault(); const formData = new FormData(form); status.textContent = "Envoi en cours..."; fetch("https://formspree.io/f/mgvnrlge", { method: "POST", body: formData, headers: { "Accept": "application/json" } }).then((response) => { if (response.ok) { status.textContent = "✅ Message envoyé avec succès !"; form.reset(); } else { status.textContent = "⚠️ Une erreur est survenue."; } }).catch(() => { status.textContent = "❌ Erreur réseau."; }); }); }
-  if (localStorage.getItem('theme') === 'light') { document.body.classList.add('light-mode'); }
-  const logoLinks = document.querySelectorAll('.logo');
-  logoLinks.forEach(logo => {
-    const letters = logo.querySelector('.logo-letters'); const dot = logo.querySelector('.logo-dot');
-    if (letters) { if (!logo.id.includes('lang')) { letters.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); document.body.classList.toggle('light-mode'); if (document.body.classList.contains('light-mode')) { localStorage.setItem('theme', 'light'); } else { localStorage.setItem('theme', 'dark'); } }); } }
-    if (dot) { dot.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); dot.classList.remove('dot-jump'); void dot.offsetWidth; dot.classList.add('dot-jump'); }); }
+
+  $("lang-btn")?.addEventListener("click", e => {
+    e.preventDefault();
+    lang = lang === "fr" ? "en" : "fr";
+    store.set("lang", lang);
+    render();
   });
-  const glow = document.createElement('div'); glow.classList.add('mouse-glow'); document.body.appendChild(glow);
-  let isMouseMoving = false;
-  document.addEventListener('mousemove', (e) => { if (!isMouseMoving) { glow.style.opacity = '1'; isMouseMoving = true; } requestAnimationFrame(() => { glow.style.transform = `translate(${e.clientX - 125}px, ${e.clientY - 125}px)`; }); });
-  document.addEventListener('mouseleave', () => { glow.style.opacity = '0'; isMouseMoving = false; });
+  render();
+
+  // ---------- Cartes « passions » (clavier + souris, un seul écouteur) ----------
+  const toggleCard = el => el.setAttribute("aria-expanded", el.classList.toggle("is-open"));
+  document.addEventListener("click", e => { const c = e.target.closest(".passion-card"); if (c) toggleCard(c); });
+  document.addEventListener("keydown", e => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches(".passion-card")) { e.preventDefault(); toggleCard(e.target); }
+  });
+
+  // ---------- Apparition au scroll ----------
+  const io = "IntersectionObserver" in window
+    ? new IntersectionObserver((es, o) => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add("active"); o.unobserve(en.target); } }), { threshold: 0, rootMargin: "0px 0px -8% 0px" })
+    : null;
+  document.querySelectorAll(".reveal:not(.active)").forEach(el => io ? io.observe(el) : el.classList.add("active"));
+
+  const si = $("scroll-indicator");
+  if (si) window.addEventListener("scroll", () => {
+    const hide = window.scrollY > 100;
+    si.style.opacity = hide ? "0" : "1"; si.style.visibility = hide ? "hidden" : "visible";
+  }, { passive: true });
+
+  // ---------- Formulaire ----------
+  const form = $("contact-form"), status = $("form-status");
+  form?.addEventListener("submit", async e => {
+    e.preventDefault();
+    const m = MSG[lang], btn = $("btn-submit");
+    status.textContent = m.sending; btn.disabled = true;
+    try {
+      const r = await fetch(FORM_URL, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
+      if (r.ok) { status.textContent = m.ok; form.reset(); } else status.textContent = m.err;
+    } catch { status.textContent = m.net; }
+    finally { btn.disabled = false; }
+  });
+
+  // ---------- Logo : le point saute (le logo reste un lien vers l'accueil) ----------
+  document.querySelectorAll(".logo-dot").forEach(dot => dot.addEventListener("click", e => {
+    e.preventDefault(); e.stopPropagation();
+    dot.classList.remove("dot-jump"); void dot.offsetWidth; dot.classList.add("dot-jump");
+  }));
+
+  // ---------- Halo souris (souris uniquement, pas de mouvement réduit) ----------
+  if (matchMedia("(hover:hover) and (pointer:fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const glow = document.createElement("div"); glow.className = "mouse-glow"; glow.setAttribute("aria-hidden", "true");
+    document.body.appendChild(glow);
+    let x = 0, y = 0, queued = false;
+    document.addEventListener("mousemove", e => {
+      x = e.clientX; y = e.clientY; glow.style.opacity = "1";
+      if (!queued) { queued = true; requestAnimationFrame(() => { glow.style.transform = `translate(${x - 125}px,${y - 125}px)`; queued = false; }); }
+    }, { passive: true });
+    document.addEventListener("mouseleave", () => { glow.style.opacity = "0"; });
+  }
 });
